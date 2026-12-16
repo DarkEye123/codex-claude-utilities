@@ -34,7 +34,7 @@ Examples:
 
 ### create_worktree.sh
 
-Creates a Git worktree at `./worktrees/<worktree_name>`, copies every top-level `./.env*` file into it, runs its sibling `create_agents.sh` against the new worktree, and optionally copies `./node_modules`. If the target branch already exists locally it reuses it, if `origin/<branch>` exists it creates a local branch from that remote, otherwise it creates a new branch from the current `HEAD`, or from `--base` when you give it.
+Creates a Git worktree at `./worktrees/<worktree_name>`, copies every top-level `./.env*` file into it, runs its sibling `create_agents.sh` against the new worktree, indexes it for codebase-memory-mcp when that CLI is installed, and optionally copies `./node_modules`. If the target branch already exists locally it reuses it, if `origin/<branch>` exists it creates a local branch from that remote, otherwise it creates a new branch from the current `HEAD`, or from `--base` when you give it.
 
 The usual call gives only one name. The script uses it for the worktree and for the branch:
 
@@ -44,7 +44,7 @@ The usual call gives only one name. The script uses it for the worktree and for 
 
 The script pushes a new branch to `origin` right away, so its upstream is `origin/<branch>`, not the `--base` branch. This push skips the `pre-push` hook. Later pushes run it. If the push fails, the branch has no upstream. Then run `git push -u origin <branch>` yourself.
 
-When [codebase-memory-mcp](https://github.com/DeusData/codebase-memory-mcp) is on your `PATH`, the script indexes the new worktree with its CLI. Then agents have a code graph before they start to work in the worktree. The `Graph project:` line of the summary shows the result:
+When [codebase-memory-mcp](https://github.com/DeusData/codebase-memory-mcp) is on your `PATH`, the script indexes the new worktree with its CLI. Then agents have a code graph before they start to work in the worktree. The script shows the progress lines of the CLI. The `Graph project:` line of the summary shows the result:
 
 - the project name, when the index succeeds,
 - `failed`, when the index fails. The script also prints a warning and the command to index the worktree later. The worktree stays.
@@ -182,6 +182,7 @@ If formatting introduces new changes in files that are part of the push, the hoo
 - Git
 - `find`, `awk`, `sort`, `grep`, and standard Unix utilities
 - Node.js and npm in repositories that use `hooks/pre-push`
+- Optional: `codebase-memory-mcp` on the `PATH`, for the worktree index of `create_worktree.sh`
 - Repository npm scripts for `format`, `lint`, `check`, `knip`, and `test:unit` when using the pre-push hook
 
 ## Contributing

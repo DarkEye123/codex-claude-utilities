@@ -3,6 +3,7 @@
 
 # create_worktree.sh – create a git worktree plus copy all top-level .env* files and ./custom dir.
 # Optional: -c copies node_modules. Supports --base for new branches and --no-fetch.
+# Indexes the worktree with the codebase-memory-mcp CLI when it is on the PATH.
 # For full usage details and examples run: ./create_worktree.sh --help
 
 set -euo pipefail
@@ -257,6 +258,7 @@ if command -v codebase-memory-mcp >/dev/null 2>&1; then
     echo "Indexing the worktree with codebase-memory-mcp..."
     WORKTREE_ABS_PATH="$(cd "$WORKTREE_PATH" && pwd)"
     # The CLI prints its progress to stderr and the JSON result to stdout.
+    # --index-worktree true indexes the worktree also when the server setting ignore_worktrees is on.
     if INDEX_OUTPUT="$(codebase-memory-mcp cli --progress index_repository \
         --repo-path "$WORKTREE_ABS_PATH" --index-worktree true)"; then
         GRAPH_PROJECT="$(sed -n 's/^{"project":"\([^"]*\)".*/\1/p' <<<"$INDEX_OUTPUT" | head -n 1)"
