@@ -256,8 +256,9 @@ GRAPH_PROJECT="skipped (codebase-memory-mcp not installed)"
 if command -v codebase-memory-mcp >/dev/null 2>&1; then
     echo "Indexing the worktree with codebase-memory-mcp..."
     WORKTREE_ABS_PATH="$(cd "$WORKTREE_PATH" && pwd)"
-    if INDEX_OUTPUT="$(codebase-memory-mcp cli --quiet index_repository \
-        --repo-path "$WORKTREE_ABS_PATH" --index-worktree true 2>&1)"; then
+    # The CLI prints its progress to stderr and the JSON result to stdout.
+    if INDEX_OUTPUT="$(codebase-memory-mcp cli --progress index_repository \
+        --repo-path "$WORKTREE_ABS_PATH" --index-worktree true)"; then
         GRAPH_PROJECT="$(sed -n 's/^{"project":"\([^"]*\)".*/\1/p' <<<"$INDEX_OUTPUT" | head -n 1)"
         GRAPH_PROJECT="${GRAPH_PROJECT:-indexed (project name not found in the output)}"
     else

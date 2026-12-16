@@ -66,7 +66,7 @@ git commit -q -m init
 out="$(PATH="$TMP/stub:$CLEAN_PATH" bash "$SCRIPT" ok --no-fetch 2>&1)" || fail "failed with an installed CLI: $out"
 [[ -d worktrees/ok ]] || fail "did not create the worktree"
 expected_args="cli
---quiet
+--progress
 index_repository
 --repo-path
 $TMP/repo/worktrees/ok
