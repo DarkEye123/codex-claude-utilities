@@ -258,10 +258,10 @@ if command -v codebase-memory-mcp >/dev/null 2>&1; then
     WORKTREE_ABS_PATH="$(cd "$WORKTREE_PATH" && pwd)"
     if INDEX_OUTPUT="$(codebase-memory-mcp cli --quiet index_repository \
         --repo-path "$WORKTREE_ABS_PATH" --index-worktree true 2>&1)"; then
-        GRAPH_PROJECT="$(sed -n 's/^{"project":"\([^"]*\)".*/\1/p' <<<"$INDEX_OUTPUT")"
+        GRAPH_PROJECT="$(sed -n 's/^{"project":"\([^"]*\)".*/\1/p' <<<"$INDEX_OUTPUT" | head -n 1)"
         GRAPH_PROJECT="${GRAPH_PROJECT:-indexed (project name not found in the output)}"
     else
-        echo "${C_YELLOW}Warning:${C_RESET} Index failed. Run 'codebase-memory-mcp cli index_repository --repo-path $WORKTREE_ABS_PATH --index-worktree true' later." >&2
+        echo "${C_YELLOW}Warning:${C_RESET} Index failed. Run 'codebase-memory-mcp cli index_repository --repo-path $(printf '%q' "$WORKTREE_ABS_PATH") --index-worktree true' later." >&2
         echo "$INDEX_OUTPUT" >&2
         GRAPH_PROJECT="failed"
     fi

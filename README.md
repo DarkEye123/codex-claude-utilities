@@ -44,7 +44,13 @@ The usual call gives only one name. The script uses it for the worktree and for 
 
 The script pushes a new branch to `origin` right away, so its upstream is `origin/<branch>`, not the `--base` branch. This push skips the `pre-push` hook. Later pushes run it. If the push fails, the branch has no upstream. Then run `git push -u origin <branch>` yourself.
 
-When [codebase-memory-mcp](https://github.com/DeusData/codebase-memory-mcp) is on your `PATH`, the script indexes the new worktree with its CLI. Then agents have a code graph before they start to work in the worktree. The summary shows the graph project name. If the index fails, the script prints a warning and the command to index the worktree later. The worktree stays. When `codebase-memory-mcp` is not on your `PATH`, the script skips this step.
+When [codebase-memory-mcp](https://github.com/DeusData/codebase-memory-mcp) is on your `PATH`, the script indexes the new worktree with its CLI. Then agents have a code graph before they start to work in the worktree. The `Graph project:` line of the summary shows the result:
+
+- the project name, when the index succeeds,
+- `failed`, when the index fails. The script also prints a warning and the command to index the worktree later. The worktree stays.
+- `skipped`, when `codebase-memory-mcp` is not on your `PATH`.
+
+The server does not watch a CLI index. To keep the graph current while you edit, call `index_repository` for the worktree one time from an MCP session.
 
 When you give `--base` and `origin/<branch>` already exists, the script warns you. In a terminal, it asks you to use the existing branch, enter a new name, or abort. Without a terminal, it uses the existing branch.
 
