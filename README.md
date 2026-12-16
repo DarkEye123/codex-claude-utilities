@@ -44,6 +44,8 @@ The usual call gives only one name. The script uses it for the worktree and for 
 
 The script pushes a new branch to `origin` right away, so its upstream is `origin/<branch>`, not the `--base` branch. This push skips the `pre-push` hook. Later pushes run it. If the push fails, the branch has no upstream. Then run `git push -u origin <branch>` yourself.
 
+When [codebase-memory-mcp](https://github.com/DeusData/codebase-memory-mcp) is on your `PATH`, the script indexes the new worktree with its CLI. Then agents have a code graph before they start to work in the worktree. The summary shows the graph project name. If the index fails, the script prints a warning and the command to index the worktree later. The worktree stays. When `codebase-memory-mcp` is not on your `PATH`, the script skips this step.
+
 When you give `--base` and `origin/<branch>` already exists, the script warns you. In a terminal, it asks you to use the existing branch, enter a new name, or abort. Without a terminal, it uses the existing branch.
 
 ```
@@ -70,6 +72,7 @@ Behavior:
     - Copies every file matching ./.env* (no filtering) as requested
     - Pushes a new branch to origin right away (no pre-push hook), so its upstream is origin/<branch>
     - Asks before it reuses an existing origin/<branch> when --base is given
+    - Indexes the worktree with codebase-memory-mcp when it is installed
 
 Examples:
     create_worktree.sh feature-x

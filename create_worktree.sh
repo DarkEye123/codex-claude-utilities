@@ -62,6 +62,7 @@ Behavior:
     - Copies every file matching ./.env* (no filtering) as requested
     - Pushes a new branch to origin right away (no pre-push hook), so its upstream is origin/<branch>
     - Asks before it reuses an existing origin/<branch> when --base is given
+    - Indexes the worktree with codebase-memory-mcp when it is installed
 
 Examples:
     $SCRIPT_NAME feature-x
@@ -249,6 +250,23 @@ else
     echo "INFO: Only run 'npm install' inside this worktree if you change dependencies and want a separate install."
 fi
 
+# Index the worktree for codebase-memory-mcp, so that agents have a graph before they start.
+# The CLI runs without an agent. A failed index does not fail the worktree.
+GRAPH_PROJECT="skipped (codebase-memory-mcp not installed)"
+if command -v codebase-memory-mcp >/dev/null 2>&1; then
+    echo "Indexing the worktree with codebase-memory-mcp..."
+    WORKTREE_ABS_PATH="$(cd "$WORKTREE_PATH" && pwd)"
+    if INDEX_OUTPUT="$(codebase-memory-mcp cli --quiet index_repository \
+        --repo-path "$WORKTREE_ABS_PATH" --index-worktree true 2>&1)"; then
+        GRAPH_PROJECT="$(sed -n 's/^{"project":"\([^"]*\)".*/\1/p' <<<"$INDEX_OUTPUT")"
+        GRAPH_PROJECT="${GRAPH_PROJECT:-indexed (project name not found in the output)}"
+    else
+        echo "${C_YELLOW}Warning:${C_RESET} Index failed. Run 'codebase-memory-mcp cli index_repository --repo-path $WORKTREE_ABS_PATH --index-worktree true' later." >&2
+        echo "$INDEX_OUTPUT" >&2
+        GRAPH_PROJECT="failed"
+    fi
+fi
+
 echo
 echo "${C_GREEN}Worktree created successfully${C_RESET}" \
     "(branch: $BRANCH_NAME | status: $BRANCH_STATUS | base: ${BASE_USED:-n/a})"
@@ -256,6 +274,7 @@ echo "Location: $WORKTREE_PATH"
 echo "Env files copied: $ENV_COUNT"
 echo "custom dir copied: $CUSTOM_COPIED"
 echo "node_modules copied: $NODE_MODULES_COPIED"
+echo "Graph project: $GRAPH_PROJECT"
 echo
 echo "Next: cd $WORKTREE_PATH"
 echo "VSCode: code $WORKTREE_PATH"
